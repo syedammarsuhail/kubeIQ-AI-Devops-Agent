@@ -1,0 +1,28 @@
+# Scenario 3: OOMKilled — container exceeds memory limit
+# Apply:  kubectl apply -f 03-oomkilled.yaml
+# Expect: OOMKilled — Python allocates 500MB but limit is 32Mi
+# Clean:  kubectl delete -f 03-oomkilled.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oom-test
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: oom-test
+  template:
+    metadata:
+      labels:
+        app: oom-test
+    spec:
+      containers:
+      - name: oom-test
+        image: python:3.11-slim
+        command: ["python", "-c", "x = bytearray(500 * 1024 * 1024)"]
+        resources:
+          limits:
+            memory: "32Mi"
+          requests:
+            memory: "16Mi"

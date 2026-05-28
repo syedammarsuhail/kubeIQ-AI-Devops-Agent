@@ -1,0 +1,22 @@
+# Scenario 2: ImagePullBackOff — invalid image tag
+# Apply:  kubectl apply -f 02-imagepullbackoff.yaml
+# Expect: ImagePullBackOff — Kubernetes cannot pull the non-existent image tag
+# Clean:  kubectl delete -f 02-imagepullbackoff.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: image-pull-test
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: image-pull-test
+  template:
+    metadata:
+      labels:
+        app: image-pull-test
+    spec:
+      containers:
+      - name: image-pull-test
+        image: nginx:this-tag-does-not-exist-99999

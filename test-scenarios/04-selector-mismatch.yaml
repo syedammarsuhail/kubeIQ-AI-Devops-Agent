@@ -1,0 +1,34 @@
+# Scenario 4: Service Selector Mismatch — service routes to wrong labels
+# Apply:  kubectl apply -f 04-selector-mismatch.yaml
+# Expect: Service has no ready endpoints because selector uses "wrong-label" instead of "selector-test"
+# Clean:  kubectl delete -f 04-selector-mismatch.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: selector-test
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: selector-test
+  template:
+    metadata:
+      labels:
+        app: selector-test
+    spec:
+      containers:
+      - name: selector-test
+        image: nginx:latest
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: selector-test-svc
+  namespace: default
+spec:
+  selector:
+    app: wrong-label   # intentional mismatch — does not match the pod's app=selector-test label
+  ports:
+  - port: 80
+    targetPort: 80

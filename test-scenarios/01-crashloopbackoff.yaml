@@ -1,0 +1,23 @@
+# Scenario 1: CrashLoopBackOff — missing required environment variable
+# Apply:  kubectl apply -f 01-crashloopbackoff.yaml
+# Expect: CrashLoopBackOff — container exits immediately because REQUIRED_VAR is not set
+# Clean:  kubectl delete -f 01-crashloopbackoff.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: crash-test
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: crash-test
+  template:
+    metadata:
+      labels:
+        app: crash-test
+    spec:
+      containers:
+      - name: crash-test
+        image: busybox:latest
+        command: ["sh", "-c", "echo Missing env: $REQUIRED_VAR && exit 1"]
