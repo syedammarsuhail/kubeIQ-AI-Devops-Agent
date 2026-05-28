@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kubeiq.backend.fullname" . }}
+  namespace: {{ include "kubeiq.namespace" . }}
+  labels:
+    {{- include "kubeiq.labels" . | nindent 4 }}
+    app.kubernetes.io/component: backend
+spec:
+  replicas: {{ .Values.backend.replicaCount }}
+  selector:
+    matchLabels:
+      app: kubeiq-backend
+  template:
+    metadata:
+      labels:
+        app: kubeiq-backend
+        {{- include "kubeiq.labels" . | nindent 8 }}
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      containers:
+        - name: backend
+          image: "{{ .Values.backend.image.repository }}:{{ .Values.backend.image.tag }}"
+          imagePullPolicy: {{ .Values.backend.image.pullPolicy }}
+          ports:
+            - containerPort: 8000
+          env:
+            - name: OPENROUTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeiq-secrets
+                  key: OPENROUTER_API_KEY
+            - name: OPENROUTER_MODEL
+              valueFrom:
+                secretKeyRef:
+                  name: kubeiq-secrets
+                  key: OPENROUTER_MODEL
+            # Empty = use in-cluster service account token (automatic when deployed in K8s)
+            - name: KUBECONFIG_PATH
+              value: ""
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.backend.resources | nindent 12 }}

@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "kubeiq.frontend.fullname" . }}
+  namespace: {{ include "kubeiq.namespace" . }}
+  labels:
+    {{- include "kubeiq.labels" . | nindent 4 }}
+spec:
+  selector:
+    app: kubeiq-frontend
+  ports:
+    - port: {{ .Values.frontend.service.port }}
+      targetPort: 3000
+  type: {{ .Values.frontend.service.type }}

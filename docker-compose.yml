@@ -5,6 +5,9 @@ services:
       - "8000:8000"
     env_file:
       - ./backend/.env
+    volumes:
+      # Mount host kubeconfig so the backend can reach your local clusters
+      - ${KUBECONFIG:-~/.kube/config}:/root/.kube/config:ro
 
   frontend:
     build: ./frontend
@@ -12,5 +15,7 @@ services:
       - "3000:3000"
     environment:
       - NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+      - NEXT_PUBLIC_INSFORGE_URL=${INSFORGE_URL}
+      - NEXT_PUBLIC_INSFORGE_ANON_KEY=${INSFORGE_ANON_KEY}
     depends_on:
       - backend

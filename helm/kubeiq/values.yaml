@@ -1,0 +1,82 @@
+# ─── KubeIQ Helm Values ──────────────────────────────────────────────────────
+# Override any value with: helm install kubeiq ./helm/kubeiq --set key=value
+# Or: helm install kubeiq ./helm/kubeiq -f my-values.yaml
+
+# ── Backend ───────────────────────────────────────────────────────────────────
+backend:
+  image:
+    repository: ghcr.io/syedammarsuhail/kubeiq-backend
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  replicaCount: 1
+
+  service:
+    type: ClusterIP
+    port: 8000
+
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+  # ── Required secrets (set these!) ─────────────────────────────────────────
+  secrets:
+    # Get from https://openrouter.ai/keys
+    openrouterApiKey: ""
+    # Model to use — claude-3-haiku is fast and cheap
+    openrouterModel: "anthropic/claude-3-haiku"
+
+# ── Frontend ──────────────────────────────────────────────────────────────────
+frontend:
+  image:
+    repository: ghcr.io/syedammarsuhail/kubeiq-frontend
+    tag: latest
+    pullPolicy: IfNotPresent
+
+  replicaCount: 1
+
+  service:
+    type: ClusterIP
+    port: 3000
+
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+  # ── InsForge config (set these!) ──────────────────────────────────────────
+  # Create a free project at https://insforge.dev
+  insforge:
+    url: ""         # e.g. https://abc123.us-east.insforge.app
+    anonKey: ""     # Your InsForge anon key
+
+# ── Ingress ───────────────────────────────────────────────────────────────────
+ingress:
+  enabled: false
+  className: nginx
+  # Uncomment and set your domain:
+  # host: kubeiq.example.com
+  # tls:
+  #   - secretName: kubeiq-tls
+  #     hosts:
+  #       - kubeiq.example.com
+
+# ── RBAC ──────────────────────────────────────────────────────────────────────
+# The backend needs read access to pods, logs, events, deployments, services,
+# and endpoints across all namespaces. This is what kubectl uses internally.
+rbac:
+  create: true
+
+serviceAccount:
+  create: true
+  name: kubeiq-backend
+
+# ── Namespace ─────────────────────────────────────────────────────────────────
+namespace: kubeiq

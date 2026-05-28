@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kubeiq.frontend.fullname" . }}
+  namespace: {{ include "kubeiq.namespace" . }}
+  labels:
+    {{- include "kubeiq.labels" . | nindent 4 }}
+    app.kubernetes.io/component: frontend
+spec:
+  replicas: {{ .Values.frontend.replicaCount }}
+  selector:
+    matchLabels:
+      app: kubeiq-frontend
+  template:
+    metadata:
+      labels:
+        app: kubeiq-frontend
+        {{- include "kubeiq.labels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: frontend
+          image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+          imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NEXT_PUBLIC_API_BASE_URL
+              # Points to the backend service within the cluster
+              value: "http://{{ include "kubeiq.backend.fullname" . }}:{{ .Values.backend.service.port }}"
+            - name: NEXT_PUBLIC_INSFORGE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: kubeiq-secrets
+                  key: INSFORGE_URL
+            - name: NEXT_PUBLIC_INSFORGE_ANON_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: kubeiq-secrets
+                  key: INSFORGE_ANON_KEY
+          resources:
+            {{- toYaml .Values.frontend.resources | nindent 12 }}
